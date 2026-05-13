@@ -15,6 +15,8 @@ def parse_telegram_digest_sources(value: str) -> list[str] | None:
 def get_telegram_digest_page_size(model_config: ModelConfig) -> int:
     if model_config.provider == "ollama":
         return env_int("OLLAMA_DIGEST_PAGE_SIZE", env_int("DIGEST_PAGE_SIZE", 20))
+    if model_config.provider == "groq":
+        return env_int("GROQ_DIGEST_PAGE_SIZE", env_int("DIGEST_PAGE_SIZE", 30))
 
     return env_int("DIGEST_PAGE_SIZE", 100)
 
@@ -22,5 +24,7 @@ def get_telegram_digest_page_size(model_config: ModelConfig) -> int:
 def get_telegram_digest_max_pages(model_config: ModelConfig) -> int:
     if model_config.provider == "ollama":
         return env_int("OLLAMA_DIGEST_MAX_PAGES", env_int("DIGEST_MAX_PAGES", 10))
+    if model_config.provider == "groq":
+        return env_int("GROQ_DIGEST_MAX_PAGES", env_int("DIGEST_MAX_PAGES", 30))
 
     return env_int("DIGEST_MAX_PAGES", 20)

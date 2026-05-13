@@ -6,9 +6,17 @@ from src.schemas import require_json_object, validate_chunk_summary, validate_to
 
 
 class TopicMapTest(unittest.TestCase):
-    def test_require_json_object_rejects_markdown_fence(self) -> None:
-        with self.assertRaisesRegex(ValueError, "Markdown fenced block"):
-            require_json_object('```json\n{"topics": []}\n```')
+    def test_require_json_object_extracts_json_from_markdown_fence(self) -> None:
+        payload = require_json_object('```json\n{"chunk": {"message_count": 0}, "topics": []}\n```')
+
+        self.assertEqual({"chunk": {"message_count": 0}, "topics": []}, payload)
+
+    def test_require_json_object_extracts_json_after_reasoning_prefix(self) -> None:
+        payload = require_json_object(
+            '<think>{"ignored": true}</think>\n{"chunk": {"message_count": 1}, "topics": []}'
+        )
+
+        self.assertEqual({"chunk": {"message_count": 1}, "topics": []}, payload)
 
     def test_validate_chunk_summary_allows_empty_topics(self) -> None:
         summary = validate_chunk_summary({"chunk": {"message_count": 0}, "topics": []})

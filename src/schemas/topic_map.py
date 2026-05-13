@@ -20,18 +20,81 @@ ALLOWED_STATUSES = {
 
 def require_json_object(text: str) -> dict[str, Any]:
     value = text.strip()
-    if value.startswith("```"):
-        raise ValueError("LLM returned a Markdown fenced block. Expected raw JSON object only.")
-
+    decoder = json.JSONDecoder()
     try:
         parsed = json.loads(value)
     except json.JSONDecodeError as exc:
-        raise ValueError(f"LLM returned invalid JSON: {exc.msg} at line {exc.lineno}, column {exc.colno}") from exc
+        parsed = _extract_json_object(value, decoder)
+        if parsed is None:
+            raise ValueError(f"LLM returned invalid JSON: {exc.msg} at line {exc.lineno}, column {exc.colno}") from exc
 
     if not isinstance(parsed, dict):
         raise ValueError("LLM JSON response must be an object")
 
     return parsed
+
+
+def _extract_json_object(value: str, decoder: json.JSONDecoder) -> dict[str, Any] | None:
+    if value.startswith("```"):
+        parsed = _extract_json_object_from_markdown_fence(value, decoder)
+        if parsed is not None:
+            return parsed
+
+    think_end = value.rfind("</think>")
+    if think_end != -1:
+        parsed = _extract_json_object_from_offset(value, decoder, think_end + len("</think>"))
+        if parsed is not None:
+            return parsed
+
+    return _extract_json_object_from_offset(value, decoder, 0)
+
+
+def _extract_json_object_from_markdown_fence(value: str, decoder: json.JSONDecoder) -> dict[str, Any] | None:
+    lines = value.splitlines()
+    if not lines or not lines[0].startswith("```"):
+        return None
+
+    closing_index = None
+    for index, line in enumerate(lines[1:], start=1):
+        if line.strip() == "```":
+            closing_index = index
+            break
+
+    if closing_index is None:
+        return None
+
+    fenced_content = "\n".join(lines[1:closing_index]).strip()
+    try:
+        parsed = json.loads(fenced_content)
+    except json.JSONDecodeError:
+        return _extract_json_object_from_offset(fenced_content, decoder, 0)
+
+    if isinstance(parsed, dict):
+        return parsed
+
+    return None
+
+
+def _extract_json_object_from_offset(
+    value: str,
+    decoder: json.JSONDecoder,
+    start: int,
+) -> dict[str, Any] | None:
+    for index, character in enumerate(value):
+        if index < start:
+            continue
+        if character != "{":
+            continue
+
+        try:
+            parsed, _ = decoder.raw_decode(value[index:])
+        except json.JSONDecodeError:
+            continue
+
+        if isinstance(parsed, dict):
+            return parsed
+
+    return None
 
 
 def empty_topic_map(source: str, display_date: str) -> TopicMap:

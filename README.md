@@ -32,6 +32,8 @@ DAYS_TO_ANALYZE=1
 MAX_MESSAGES=500
 DIGEST_PAGE_SIZE=100
 DIGEST_MAX_PAGES=20
+GROQ_DIGEST_PAGE_SIZE=30
+GROQ_DIGEST_MAX_PAGES=30
 OLLAMA_BASE_URL=http://127.0.0.1:11434
 OLLAMA_MODEL=qwen2.5:14b-instruct-q8_0
 OLLAMA_DIGEST_PAGE_SIZE=20
@@ -83,6 +85,8 @@ TELEGRAM_SOURCE=channel_name,another_channel
 `DAYS_TO_ANALYZE=1` means yesterday: start date is today minus 1 day, and end date is today. The script passes this exact date range to the model so it does not guess the current date.
 
 The digest runs through the LangGraph pipeline. It reads MCP messages page by page, summarizes each page, merges those summaries into a rolling topic map, and renders the final digest from that topic map. This avoids putting large raw MCP tool results into one long model history. Use `DIGEST_PAGE_SIZE` to control messages per MCP page and `DIGEST_MAX_PAGES` as a safety cap.
+
+For Groq, `GROQ_DIGEST_PAGE_SIZE` and `GROQ_DIGEST_MAX_PAGES` override the global digest limits. The on-demand tier has a lower TPM limit, so Groq defaults are smaller than OpenAI defaults.
 
 For Ollama, `OLLAMA_DIGEST_PAGE_SIZE` and `OLLAMA_DIGEST_MAX_PAGES` override the global digest limits. This keeps local CPU runs smaller without lowering hosted-provider defaults.
 

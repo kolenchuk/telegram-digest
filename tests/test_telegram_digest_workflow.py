@@ -117,6 +117,32 @@ class TelegramDigestWorkflowTest(unittest.TestCase):
         self.assertEqual(20, get_telegram_digest_page_size(config))
         self.assertEqual(10, get_telegram_digest_max_pages(config))
 
+    def test_groq_digest_limits_use_groq_overrides(self) -> None:
+        self.addCleanup(os.environ.pop, "GROQ_DIGEST_PAGE_SIZE", None)
+        self.addCleanup(os.environ.pop, "GROQ_DIGEST_MAX_PAGES", None)
+        os.environ["GROQ_DIGEST_PAGE_SIZE"] = "30"
+        os.environ["GROQ_DIGEST_MAX_PAGES"] = "30"
+
+        config = ModelConfig(provider="groq")
+
+        self.assertEqual(30, get_telegram_digest_page_size(config))
+        self.assertEqual(30, get_telegram_digest_max_pages(config))
+
+    def test_groq_digest_limits_use_smaller_defaults(self) -> None:
+        self.addCleanup(os.environ.pop, "DIGEST_PAGE_SIZE", None)
+        self.addCleanup(os.environ.pop, "DIGEST_MAX_PAGES", None)
+        self.addCleanup(os.environ.pop, "GROQ_DIGEST_PAGE_SIZE", None)
+        self.addCleanup(os.environ.pop, "GROQ_DIGEST_MAX_PAGES", None)
+        os.environ.pop("DIGEST_PAGE_SIZE", None)
+        os.environ.pop("DIGEST_MAX_PAGES", None)
+        os.environ.pop("GROQ_DIGEST_PAGE_SIZE", None)
+        os.environ.pop("GROQ_DIGEST_MAX_PAGES", None)
+
+        config = ModelConfig(provider="groq")
+
+        self.assertEqual(30, get_telegram_digest_page_size(config))
+        self.assertEqual(30, get_telegram_digest_max_pages(config))
+
     def test_hosted_digest_limits_use_global_defaults(self) -> None:
         self.addCleanup(os.environ.pop, "DIGEST_PAGE_SIZE", None)
         self.addCleanup(os.environ.pop, "DIGEST_MAX_PAGES", None)
