@@ -7,3 +7,4 @@ langchain-ollama
 python-dotenv
 langchain-mcp-adapters
 mcp
+langgraph

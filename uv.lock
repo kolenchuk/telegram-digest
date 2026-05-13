@@ -1718,6 +1718,7 @@ dependencies = [
     { name = "langchain-mcp-adapters" },
     { name = "langchain-ollama" },
     { name = "langchain-openai" },
+    { name = "langgraph" },
     { name = "mcp" },
     { name = "python-dotenv" },
 ]
@@ -1731,6 +1732,7 @@ requires-dist = [
     { name = "langchain-mcp-adapters", specifier = ">=0.2.2" },
     { name = "langchain-ollama", specifier = ">=1.0.0" },
     { name = "langchain-openai", specifier = ">=1.2.1" },
+    { name = "langgraph", specifier = ">=1.1.10" },
     { name = "mcp", specifier = ">=1.27.0" },
     { name = "python-dotenv", specifier = ">=1.2.2" },
 ]
